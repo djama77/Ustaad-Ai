@@ -19,6 +19,7 @@ button.primary{background:#075740;color:white}button:disabled{opacity:.5}button{
 .ayah.current{border:2px solid #c59b34;scroll-margin-top:16px}#status{min-height:25px}
 audio{width:100%;margin-top:10px}footer{color:#587264;font-size:13px;padding:18px 0}
 @media(max-width:550px){.arabic{font-size:27px}h1{font-size:23px}.panel,.ayah{padding:15px;margin:10px 0}.row>button{flex:1 1 145px}.grid{grid-template-columns:1fr}main{padding:12px}header{padding:20px 16px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.arabic{font-size:var(--arabic-size,32px)}
 </style>
 </head>
 <body>
@@ -31,6 +32,7 @@ audio{width:100%;margin-top:10px}footer{color:#587264;font-size:13px;padding:18p
 <div><label for="verse">Verset</label><select id="verse" aria-label="Verset"></select></div>
 <div><label for="reciter">Récitateur</label><select id="reciter"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Husary_128kbps">Mahmoud Al-Husary</option></select></div>
 </div>
+<div class="row" style="margin-top:10px"><label for="arabicSize">Taille du texte arabe</label><select id="arabicSize" style="width:auto"><option value="26">Petite</option><option value="32" selected>Normale</option><option value="40">Grande</option><option value="48">Très grande</option></select></div>
 <div class="row" style="margin-top:14px">
 <button id="prev">← Verset précédent</button><button id="next">Verset suivant →</button><button id="auto10" class="primary">▶ Lecture automatique (10 versets)</button>
 <button id="play" class="primary" aria-label="Écouter le verset sélectionné">▶ Écouter</button><button id="record" aria-label="Enregistrer ma récitation">🎙 Enregistrer</button><button id="stop" disabled>■ Arrêter</button><button id="save" disabled>⬇ Sauvegarder</button><button id="mark" aria-label="Marquer une répétition du verset">✓ Répétition effectuée</button>
@@ -51,6 +53,10 @@ audio{width:100%;margin-top:10px}footer{color:#587264;font-size:13px;padding:18p
 const $=id=>document.getElementById(id),surahEl=$('surah'),verseEl=$('verse'),audio=$('audio');
 let surahs=[],verses=[],surah=1,ayah=1,loadSequence=0,batchStart=1,autoPlaying=false,autoEnd=0;let recorder=null,chunks=[],recordedUrl=null;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sizeSelect=$('arabicSize');
+function setArabicSize(value){const allowed=['26','32','40','48'];const size=allowed.includes(String(value))?String(value):'32';sizeSelect.value=size;document.documentElement.style.setProperty('--arabic-size',size+'px');}
+try{setArabicSize(localStorage.getItem('ustaad:arabic-size')||'32')}catch{setArabicSize('32')}
+sizeSelect.onchange=()=>{setArabicSize(sizeSelect.value);try{localStorage.setItem('ustaad:arabic-size',sizeSelect.value)}catch{status('Préférence appliquée pour cette session')}};
 const key=(s,a)=>'ustaad:repeat:'+s+':'+a;
 const favoriteKey=(s,a)=>'ustaad:favorite:'+s+':'+a;
 let showFavorites=false;
