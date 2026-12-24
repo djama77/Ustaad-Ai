@@ -58,7 +58,8 @@ let surahs=[],verses=[],surah=1,ayah=1,loadSequence=0,batchStart=1,autoPlaying=f
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let textHidden=false;
 function setTextHidden(hidden){textHidden=hidden;$('verses').classList.toggle('text-hidden',hidden);$('hideText').setAttribute('aria-pressed',String(hidden));$('hideText').textContent=hidden?'Afficher le texte':'Masquer le texte';}
-$('hideText').onclick=()=>setTextHidden(!textHidden);
+try{setTextHidden(localStorage.getItem('ustaad:hide-text')==='1')}catch{}
+$('hideText').onclick=()=>{setTextHidden(!textHidden);try{localStorage.setItem('ustaad:hide-text',textHidden?'1':'0')}catch{status('Préférence appliquée pour cette session')}};
 const sizeSelect=$('arabicSize');
 function setArabicSize(value){const allowed=['26','32','40','48'];const size=allowed.includes(String(value))?String(value):'32';sizeSelect.value=size;document.documentElement.style.setProperty('--arabic-size',size+'px');}
 try{setArabicSize(localStorage.getItem('ustaad:arabic-size')||'32')}catch{setArabicSize('32')}
