@@ -49,6 +49,10 @@ audio{width:100%;margin-top:10px}footer{color:#587264;font-size:13px;padding:18p
 <div class="panel" id="batchPanel"><div class="row"><strong id="batchInfo">Versets 1–10</strong><button id="prev10">← 10 versets précédents</button><button id="next10" class="primary">10 versets suivants →</button></div><p class="small muted">Affichage par groupes de 10 versets. La lecture automatique enchaîne les versets du groupe affiché, puis s'arrête.</p></div>
 <button id="hideText" aria-pressed="false">Masquer le texte</button>
 <section id="verses" aria-label="Texte coranique"></section>
+<section class="panel" id="library"><h2>Bibliothèque</h2>
+<p class="muted">Références externes : vérifiez les conditions d’utilisation sur chaque site. Aucun contenu n’est reproduit ici.</p>
+<div class="grid"><div><label for="libSearch">Rechercher en français ou en arabe</label><input id="libSearch" placeholder="Traduction, تفسير…"></div><div><label for="libType">Rubrique</label><select id="libType"><option value="">Toutes</option><option value="livre">Livres</option><option value="cours">Cours</option><option value="traduction">Traductions</option></select></div><div><label for="libLang">Langue</label><select id="libLang"><option value="">Toutes</option><option value="fr">Français</option><option value="ar">Arabe</option></select></div></div>
+<div id="libResults" aria-live="polite"></div></section>
 <footer>USTAAD AI — Version Web de découverte. Vérifiez indépendamment les textes et les droits des sources avant redistribution. Pas de reconnaissance vocale ni d'évaluation du tajwîd.</footer>
 </main>
 <script>
@@ -70,6 +74,14 @@ let showFavorites=false;
 function isFavorite(s,a){try{return localStorage.getItem(favoriteKey(s,a))==='1'}catch{return false}}
 const number=(s,a)=>{try{return Number(localStorage.getItem(key(s,a))||0)}catch{return 0}};
 function status(message){$('status').textContent=message}
+const libraryItems=[
+{title:'Traductions du Coran — QuranEnc',ar:'ترجمات معاني القرآن',type:'traduction',langs:['fr','ar'],url:'https://quranenc.com/',source:'QuranEnc',rights:'Consulter les conditions du site'},
+{title:'Coran et traductions — Quran.com',ar:'القرآن الكريم والترجمات',type:'traduction',langs:['fr','ar'],url:'https://quran.com/',source:'Quran.com',rights:'Consulter les conditions du site'}
+];
+const libLabels={livre:'Livres',cours:'Cours',traduction:'Traductions'};
+function normalizeLib(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').trim()}
+function renderLibrary(){const q=normalizeLib($('libSearch').value),type=$('libType').value,lang=$('libLang').value;const found=libraryItems.filter(x=>(!type||x.type===type)&&(!lang||x.langs.includes(lang))&&normalizeLib(x.title+' '+x.ar+' '+x.source).includes(q));$('libResults').innerHTML=found.length?found.map(x=>'<article class="ayah"><span class="tag">'+libLabels[x.type]+'</span><h3>'+esc(x.title)+'</h3><p lang="ar" dir="rtl">'+esc(x.ar)+'</p><p class="small">'+esc(x.source)+' · '+esc(x.rights)+'</p><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a></article>').join(''):'<p>Aucune référence pour ces filtres. Le catalogue est en cours de constitution.</p>'}
+$('libSearch').addEventListener('input',renderLibrary);$('libType').addEventListener('change',renderLibrary);$('libLang').addEventListener('change',renderLibrary);renderLibrary();
 const API_BASES=['https://api.alquran.cloud/v1','https://alquran.api.islamic.network/v1'];
 async function json(path){let lastError;for(const base of API_BASES){const c=new AbortController();const t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+path,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('Service indisponible ('+r.status+') sur '+new URL(base).host);const data=await r.json();if(data.code&&data.code!==200)throw Error(data.status||'Réponse API invalide');return data}catch(e){lastError=e}finally{clearTimeout(t)}}throw Error('Les deux serveurs coraniques sont injoignables. '+(lastError?.name==='AbortError'?'Délai dépassé.':lastError?.message||''))}
 function source(){return 'https://everyayah.com/data/'+encodeURIComponent($('reciter').value)+'/'+String(surah).padStart(3,'0')+String(ayah).padStart(3,'0')+'.mp3'}
