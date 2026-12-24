@@ -20,6 +20,7 @@ button.primary{background:#075740;color:white}button:disabled{opacity:.5}button{
 audio{width:100%;margin-top:10px}footer{color:#587264;font-size:13px;padding:18px 0}
 @media(max-width:550px){.arabic{font-size:27px}h1{font-size:23px}.panel,.ayah{padding:15px;margin:10px 0}.row>button{flex:1 1 145px}.grid{grid-template-columns:1fr}main{padding:12px}header{padding:20px 16px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .arabic{font-size:var(--arabic-size,32px)}
+#verses.text-hidden .arabic{visibility:hidden}
 </style>
 </head>
 <body>
@@ -46,6 +47,7 @@ audio{width:100%;margin-top:10px}footer{color:#587264;font-size:13px;padding:18p
 <p class="small muted">La progression est stockée uniquement dans ce navigateur sur cet appareil.</p>
 </div>
 <div class="panel" id="batchPanel"><div class="row"><strong id="batchInfo">Versets 1–10</strong><button id="prev10">← 10 versets précédents</button><button id="next10" class="primary">10 versets suivants →</button></div><p class="small muted">Affichage par groupes de 10 versets. La lecture automatique enchaîne les versets du groupe affiché, puis s'arrête.</p></div>
+<button id="hideText" aria-pressed="false">Masquer le texte</button>
 <section id="verses" aria-label="Texte coranique"></section>
 <footer>USTAAD AI — Version Web de découverte. Vérifiez indépendamment les textes et les droits des sources avant redistribution. Pas de reconnaissance vocale ni d'évaluation du tajwîd.</footer>
 </main>
@@ -54,6 +56,9 @@ audio{width:100%;margin-top:10px}footer{color:#587264;font-size:13px;padding:18p
 const $=id=>document.getElementById(id),surahEl=$('surah'),verseEl=$('verse'),audio=$('audio');
 let surahs=[],verses=[],surah=1,ayah=1,loadSequence=0,batchStart=1,autoPlaying=false,autoEnd=0;let range=null,rangeTimer=null;let recorder=null,chunks=[],recordedUrl=null;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let textHidden=false;
+function setTextHidden(hidden){textHidden=hidden;$('verses').classList.toggle('text-hidden',hidden);$('hideText').setAttribute('aria-pressed',String(hidden));$('hideText').textContent=hidden?'Afficher le texte':'Masquer le texte';}
+$('hideText').onclick=()=>setTextHidden(!textHidden);
 const sizeSelect=$('arabicSize');
 function setArabicSize(value){const allowed=['26','32','40','48'];const size=allowed.includes(String(value))?String(value):'32';sizeSelect.value=size;document.documentElement.style.setProperty('--arabic-size',size+'px');}
 try{setArabicSize(localStorage.getItem('ustaad:arabic-size')||'32')}catch{setArabicSize('32')}
