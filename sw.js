@@ -1,12 +1,12 @@
 'use strict';
-const VERSION='ustaad-offline-v1';
+const VERSION='ustaad-offline-v2';
 const SHELL=VERSION+'-shell';
 const API=VERSION+'-quran-api';
 const scope=self.registration.scope;
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(SHELL);
-    await cache.addAll([scope,scope+'index.html']);
+    await cache.addAll([scope,scope+'index.html',scope+'data/quran.json']);
     await self.skipWaiting();
   })());
 });
