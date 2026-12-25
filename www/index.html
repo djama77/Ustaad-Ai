@@ -37,6 +37,13 @@ details>summary{cursor:pointer;font-weight:650;color:#174b39;padding:10px 0}
 #verses .ayah button{font-size:13px;margin:5px 4px 0 0}
 #batchPanel{padding:10px 15px}
 @media(max-width:550px){#verses{padding:6px}header{padding:16px}main{padding:10px}}
+/* Navigation adaptée aux petits écrans */
+.grid>div,.row>*{min-width:0;max-width:100%}
+#batchPanel .row{align-items:stretch}
+#batchPanel #batchInfo{flex:1 1 100%}
+#batchPanel button{flex:1 1 145px;white-space:normal}
+#listenMain{width:100%;min-height:48px}
+@media(max-width:550px){.grid{grid-template-columns:minmax(0,1fr)}#batchPanel button{flex:1 1 100%}}
 </style>
 </head>
 <body>
