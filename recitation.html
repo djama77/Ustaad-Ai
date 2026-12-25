@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103f32">
+<title>USTAAD AI — Professeur de récitation</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#193d31;background:#f7f2e7}*{box-sizing:border-box}body{margin:0}header{background:#103f32;color:#fff;padding:20px 16px;border-bottom:3px solid #c6a45e}header>div,main{max-width:820px;margin:auto}h1{font-size:24px;margin:0}header p{color:#e5d7b6;margin:6px 0}main{padding:14px}.panel{background:#fffaf0;border:1px solid #e4d7b9;border-radius:16px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}label{font-weight:650;display:block;margin:7px 0}input,select,button{font:inherit;padding:11px;border-radius:10px;border:1px solid #bbd2c5;min-width:0}input,select{width:100%;background:white}button{min-height:46px;color:#145a43;background:white;cursor:pointer}button.primary{background:#145a43;color:white;border-color:#145a43}button:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row button{flex:1 1 180px}.muted{color:#587264}.arabic{font-family:"Noto Naskh Arabic",serif;font-size:27px;line-height:2;text-align:right;direction:rtl}.verse{padding:10px 0;border-bottom:1px solid #e8dcc2}.verse:last-child{border:0}.status{padding:11px;border-radius:10px;background:#f0e2bd;margin-top:10px;min-height:44px}.good{color:#176b45}.warn{color:#9b5c10}.bad{color:#a52e2e}.mistake{border-left:4px solid #c58d35;padding:10px;margin:8px 0;background:#fff5df;border-radius:7px}.small{font-size:13px}.bar{height:8px;background:#e8dcc2;border-radius:8px;overflow:hidden}.bar>span{display:block;height:100%;width:0;background:#145a43;transition:width .2s}a{color:#145a43}@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}main{padding:10px}.panel{padding:13px}.arabic{font-size:25px}}@media(max-width:360px){.grid{grid-template-columns:1fr}}
+</style>
+<script type="importmap">
+{"imports":{"@tilawa/core/web":"https://esm.sh/@tilawa/core@3.0.0/web?external=onnxruntime-web","onnxruntime-web":"https://esm.sh/onnxruntime-web@1.30.0"}}
+</script>
+</head>
+<body>
+<header><div><h1>USTAAD AI — Professeur de récitation</h1><p>Récitez, suivez votre passage et recevez un retour d'entraînement.</p></div></header>
+<main>
+<section class="panel">
+<p><strong>Mode de récitation assistée</strong></p>
+<p class="muted small">Le moteur Tilawa v6 analyse la récitation sur cet appareil. Le premier chargement télécharge les modèles (environ 42 Mo). Une connexion Internet est nécessaire pour ce premier téléchargement. Le microphone exige HTTPS et votre autorisation.</p>
+<div class="grid">
+<div><label for="surah">Sourate</label><input id="surah" type="number" min="1" max="114" value="1"></div>
+<div><label for="from">Premier verset</label><input id="from" type="number" min="1" value="1"></div>
+<div><label for="to">Dernier verset</label><input id="to" type="number" min="1" value="7"></div>
+</div>
+<p class="small muted">Par défaut, le module reprend le groupe de 10 versets sélectionné dans USTAAD AI. Vous pouvez modifier la plage ici.</p>
+<div class="bar" aria-label="Progression du chargement"><span id="loadBar"></span></div>
+<p id="loadText" class="small muted">Moteur non chargé.</p>
+<div class="row">
+<button id="loadBtn" class="primary">Charger le moteur de récitation</button>
+<button id="startBtn" class="primary" disabled>🎙 Commencer ma récitation</button>
+<button id="stopBtn" disabled>■ Terminer</button>
+</div>
+<div id="status" class="status" role="status" aria-live="polite">Choisissez votre passage puis chargez le moteur.</div>
+</section>
+<section class="panel">
+<h2>Passage à réciter</h2>
+<div id="passage" class="muted">Le texte de référence apparaîtra ici après chargement.</div>
+</section>
+<section class="panel">
+<h2>Retour de récitation</h2>
+<p class="small muted">Les alertes sont des indications automatiques, pas une validation religieuse. Un professeur qualifié reste la référence, notamment pour le Tajwid.</p>
+<div id="position" class="status">En attente de récitation.</div>
+<div id="results"><p class="muted">Aucune analyse pour le moment.</p></div>
+</section>
+<section class="panel">
+<h2>Confidentialité et limites</h2>
+<ul class="small">
+<li>Le moteur Tilawa traite l'audio localement dans le navigateur ; cette page ne téléverse pas votre enregistrement.</li>
+<li>Le moteur et ses modèles sont téléchargés depuis les serveurs du projet Tilawa lors du premier lancement.</li>
+<li>Le mode Prononciation est expérimental et ne remplace pas l'apprentissage avec un enseignant.</li>
+<li>La prise en charge annoncée vise la récitation Hafs ; les voix d'enfants et la récitation très rapide ne sont pas garanties.</li>
+</ul>
+<p class="small">Moteur : <a href="https://github.com/yazinsai/tilawa" target="_blank" rel="noopener">Tilawa v6 — licence MIT</a>.</p>
+<div class="row"><a href="./index.html">← Retour à USTAAD AI</a></div>
+</section>
+</main>
+<script type="module" src="./recitation.js"></script>
+</body></html>
