@@ -20,8 +20,8 @@ Le texte local de la version Windows peut fonctionner hors ligne après installa
 
 ## Limitations connues
 - Aucun APK Android disponible dans ce dépôt.
-- Pas de professeur conversationnel ou de correction automatique du tajwîd.
-- Le microphone ne sert qu'à enregistrer et réécouter localement dans la version ZIP.
+- La version Web inclut un module expérimental de récitation assistée Tilawa v6, accessible par « Professeur de récitation ». Il détecte certains écarts de mémorisation et propose une vérification de prononciation ; il ne remplace pas un enseignant.
+- Le module de récitation utilise un moteur externe open source chargé côté navigateur ; le premier téléchargement nécessite Internet. Voir `docs/RECITATION_AI.md`.
 - La version Web dépend de `api.alquran.cloud` pour le texte et de `everyayah.com` pour l'audio. Leur disponibilité n'est pas garantie.
 - Le corpus et les licences des sources tierces doivent être vérifiés indépendamment avant une diffusion officielle.
 - Les progressions sont enregistrées sur l'appareil, pas dans un compte utilisateur.
@@ -31,3 +31,8 @@ Le workflow GitHub Actions `validate-web.yml` vérifie que l'interface existe et
 
 ## Références
 Projet Natlu à étudier pour une intégration future : https://github.com/Recite-Quran/Natlu. Aucune reconnaissance de récitation Natlu n'est intégrée ici.
+
+
+## Professeur de récitation — module expérimental
+
+Ouvrir `recitation.html` ou cliquer sur **Professeur de récitation** depuis l'application. Le moteur Tilawa v6 fonctionne localement dans le navigateur après téléchargement des modèles. Lire impérativement [la documentation d'intégration et les limites](docs/RECITATION_AI.md) avant toute diffusion. Les retours automatiques ne constituent pas une validation religieuse du Tajwid.
