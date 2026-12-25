@@ -62,7 +62,7 @@ details>summary{cursor:pointer;font-weight:650;color:#174b39;padding:10px 0}
 <button id="play" class="primary" aria-label="Écouter le verset sélectionné">▶ Écouter</button><button id="record" aria-label="Enregistrer ma récitation">🎙 Enregistrer</button><button id="stop" disabled>■ Arrêter</button><button id="save" disabled>⬇ Sauvegarder</button><button id="mark" aria-label="Marquer une répétition du verset">✓ Répétition effectuée</button>
 </div>
 <div class="row"><label>Début <input id="rangeStart" type="number" min="1" value="1"></label><label>Fin <input id="rangeEnd" type="number" min="1" value="5"></label><label>Répétitions <input id="rangeCount" type="number" min="1" max="20" value="3"></label><label>Pause (s) <input id="rangePause" type="number" min="0" max="30" value="5"></label><button id="rangePlay">▶ Répéter la plage</button></div>
-</details><div class="row"><button id="listenMain" class="primary">▶ Écouter les 10 versets</button></div><audio controls id="audio" preload="none"></audio><audio controls id="recorded" aria-label="Ma récitation" hidden></audio>
+</details><div class="row"><button id="listenMain" class="primary">▶ Écouter les 10 versets</button><button id="reciteAI">🎙 Professeur de récitation</button></div><audio controls id="audio" preload="none"></audio><audio controls id="recorded" aria-label="Ma récitation" hidden></audio>
 <p id="status" role="status" aria-live="polite" class="muted">Initialisation…</p>
 </div>
 <details class="panel"><summary>Favoris et progression</summary>
@@ -92,6 +92,7 @@ function setArabicSize(value){const allowed=['26','32','40','48'];const size=all
 try{setArabicSize(localStorage.getItem('ustaad:arabic-size')||'32')}catch{setArabicSize('32')}
 sizeSelect.onchange=()=>{setArabicSize(sizeSelect.value);try{localStorage.setItem('ustaad:arabic-size',sizeSelect.value)}catch{status('Préférence appliquée pour cette session')}};
 $('listenMain').onclick=()=>$('auto10').click();
+$('reciteAI').onclick=()=>{const end=Math.min(batchStart+9,verses.length);location.href='recitation.html?s='+encodeURIComponent(surah)+'&from='+encodeURIComponent(batchStart)+'&to='+encodeURIComponent(end)};
 const key=(s,a)=>'ustaad:repeat:'+s+':'+a;
 const favoriteKey=(s,a)=>'ustaad:favorite:'+s+':'+a;
 let showFavorites=false;
