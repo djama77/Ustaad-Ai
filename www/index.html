@@ -55,14 +55,14 @@ details>summary{cursor:pointer;font-weight:650;color:#174b39;padding:10px 0}
 <button id="play" class="primary" aria-label="Écouter le verset sélectionné">▶ Écouter</button><button id="record" aria-label="Enregistrer ma récitation">🎙 Enregistrer</button><button id="stop" disabled>■ Arrêter</button><button id="save" disabled>⬇ Sauvegarder</button><button id="mark" aria-label="Marquer une répétition du verset">✓ Répétition effectuée</button>
 </div>
 <div class="row"><label>Début <input id="rangeStart" type="number" min="1" value="1"></label><label>Fin <input id="rangeEnd" type="number" min="1" value="5"></label><label>Répétitions <input id="rangeCount" type="number" min="1" max="20" value="3"></label><label>Pause (s) <input id="rangePause" type="number" min="0" max="30" value="5"></label><button id="rangePlay">▶ Répéter la plage</button></div>
-</details><div class="row"><button id="listenMain" class="primary">▶ Écouter</button></div><audio controls id="audio" preload="none"></audio><audio controls id="recorded" aria-label="Ma récitation" hidden></audio>
+</details><div class="row"><button id="listenMain" class="primary">▶ Écouter les 10 versets</button></div><audio controls id="audio" preload="none"></audio><audio controls id="recorded" aria-label="Ma récitation" hidden></audio>
 <p id="status" role="status" aria-live="polite" class="muted">Initialisation…</p>
 </div>
 <details class="panel"><summary>Favoris et progression</summary>
 <div class="row"><strong>📈 Ma progression</strong><span id="progress" class="tag">0 répétition</span><button id="favoritesView" aria-pressed="false">Afficher mes favoris</button><button id="export">Exporter mon suivi</button><button id="import">Importer mon suivi</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
 <p class="small muted">La progression est stockée uniquement dans ce navigateur sur cet appareil.</p>
 </details>
-<div class="panel" id="batchPanel"><div class="row"><strong id="batchInfo">Versets 1–10</strong><button id="prev10">← 10 versets précédents</button><button id="next10" class="primary">10 versets suivants →</button></div><p class="small muted">Affichage par groupes de 10 versets. La lecture automatique enchaîne les versets du groupe affiché, puis s'arrête.</p></div>
+<div class="panel" id="batchPanel"><div class="row"><strong id="batchInfo">Versets 1–10</strong><button id="prev10">← 10 versets précédents</button><button id="next10" class="primary">10 versets suivants →</button></div><p class="small muted">Écoutez les 10 versets du groupe affiché. La lecture s’arrête à la fin du groupe. Cliquez sur « 10 versets suivants » pour continuer.</p></div>
 <button id="hideText" aria-pressed="false">Masquer le texte</button>
 <section id="verses" aria-label="Texte coranique"></section>
 <section class="panel" id="library"><h2>Références et traductions</h2>
@@ -84,7 +84,7 @@ const sizeSelect=$('arabicSize');
 function setArabicSize(value){const allowed=['26','32','40','48'];const size=allowed.includes(String(value))?String(value):'32';sizeSelect.value=size;document.documentElement.style.setProperty('--arabic-size',size+'px');}
 try{setArabicSize(localStorage.getItem('ustaad:arabic-size')||'32')}catch{setArabicSize('32')}
 sizeSelect.onchange=()=>{setArabicSize(sizeSelect.value);try{localStorage.setItem('ustaad:arabic-size',sizeSelect.value)}catch{status('Préférence appliquée pour cette session')}};
-$('listenMain').onclick=()=>$('play').click();
+$('listenMain').onclick=()=>$('auto10').click();
 const key=(s,a)=>'ustaad:repeat:'+s+':'+a;
 const favoriteKey=(s,a)=>'ustaad:favorite:'+s+':'+a;
 let showFavorites=false;
@@ -112,13 +112,13 @@ async function load(s,a=1){stopAuto();const request=++loadSequence;const target=
 function updateBatch(){const end=Math.min(batchStart+9,verses.length);$('batchInfo').textContent=verses.length?'Versets '+batchStart+'–'+end+' sur '+verses.length:'Aucun verset';$('prev10').disabled=batchStart<=1;$('next10').disabled=end>=verses.length}
 function applyFavoriteFilter(){for(const el of document.querySelectorAll('.ayah')){const a=Number(el.dataset.a);el.hidden=(a<batchStart||a>=batchStart+10)||(showFavorites&&!isFavorite(surah,a))}$('favoritesView').textContent=showFavorites?'Afficher tous les versets':'Favoris de cette sourate';$('favoritesView').setAttribute('aria-pressed',String(showFavorites));updateBatch()}
 function refresh(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ustaad:repeat:'))n+=Number(localStorage.getItem(k))||0}}catch{}$('progress').textContent=n+' répétition'+(n===1?'':'s')}
-function stopAuto(){if(rangeTimer!==null){clearTimeout(rangeTimer);rangeTimer=null}range=null;$('rangePlay').textContent='▶ Répéter la plage';autoPlaying=false;autoEnd=0;$('auto10').textContent='▶ Lecture automatique (10 versets)'}
+function stopAuto(){if(rangeTimer!==null){clearTimeout(rangeTimer);rangeTimer=null}range=null;$('rangePlay').textContent='▶ Répéter la plage';autoPlaying=false;autoEnd=0;$('auto10').textContent='▶ Lecture automatique (10 versets)';$('listenMain').textContent='▶ Écouter les 10 versets'}
 function playRange(r){audio.play().then(()=>{if(range===r)status('Verset '+ayah+' : répétition '+r.done+'/'+r.count)}).catch(e=>{if(range===r){stopAuto();status('Audio indisponible : '+e.message)}})}
 $('rangePlay').onclick=()=>{if(range){stopAuto();audio.pause();status('Plage arrêtée');return}const start=Number($('rangeStart').value),end=Number($('rangeEnd').value),count=Number($('rangeCount').value),pause=Number($('rangePause').value);if(![start,end,count,pause].every(Number.isInteger)||start<1||end<start||end>verses.length||count<1||count>20||pause<0||pause>30){status('Vérifiez les versets, les répétitions (1–20) et la pause (0–30 s).');return}stopAuto();range={start,end,count,pause,done:1};$('rangePlay').textContent='■ Arrêter la plage';choose(start,true);playRange(range)};
-$('auto10').onclick=()=>{if(autoPlaying){stopAuto();audio.pause();status('Lecture automatique arrêtée');return}if(!verses.length)return;autoPlaying=true;autoEnd=Math.min(batchStart+9,verses.length);$('auto10').textContent='■ Arrêter la lecture automatique';if(ayah<batchStart||ayah>autoEnd)choose(batchStart,true);else choose(ayah,true);audio.play().then(()=>status('Lecture automatique : versets '+ayah+' à '+autoEnd)).catch(e=>{stopAuto();status('Lecture audio impossible : '+e.message)})};
+$('auto10').onclick=()=>{if(autoPlaying){stopAuto();audio.pause();status('Lecture automatique arrêtée');return}if(!verses.length)return;autoPlaying=true;autoEnd=Math.min(batchStart+9,verses.length);$('auto10').textContent='■ Arrêter la lecture automatique';$('listenMain').textContent='■ Arrêter la lecture';choose(batchStart,true);audio.play().then(()=>status('Lecture automatique : versets '+batchStart+' à '+autoEnd)).catch(e=>{stopAuto();status('Lecture audio impossible : '+e.message)})};
 audio.onended=()=>{if(range){const r=range;rangeTimer=setTimeout(()=>{rangeTimer=null;if(range!==r)return;if(r.done<r.count){r.done++;choose(r.start,true)}else if(ayah<r.end){r.done=1;choose(ayah+1,true)}else{stopAuto();status('Plage terminée');return}playRange(r)},r.pause*1000);return}if(!autoPlaying)return;if(ayah<autoEnd){choose(ayah+1,true);audio.play().catch(e=>{stopAuto();status('Lecture automatique interrompue : '+e.message)})}else{stopAuto();status('Fin du groupe de versets. Cliquez sur « 10 versets suivants » pour continuer.')}};
 $('prev10').onclick=()=>{stopAuto();audio.pause();batchStart=Math.max(1,batchStart-10);choose(batchStart,true)};
-$('next10').onclick=()=>{stopAuto();audio.pause();if(batchStart+10<=verses.length){batchStart+=10;choose(batchStart,true);status('Groupe suivant chargé : versets '+batchStart+'–'+Math.min(batchStart+9,verses.length))}};
+$('next10').onclick=()=>{stopAuto();audio.pause();if(batchStart+10<=verses.length){batchStart+=10;choose(batchStart,true);status('Groupe suivant chargé : versets '+batchStart+'–'+Math.min(batchStart+9,verses.length)+' — cliquez sur Écouter les 10 versets.')}};
 $('prev').onclick=()=>{stopAuto();if(ayah>1)choose(ayah-1,true);else if(surah>1)load(surah-1,9999).catch(e=>status(e.message))};
 $('next').onclick=()=>{stopAuto();if(ayah<verses.length)choose(ayah+1,true);else if(surah<114)load(surah+1,1).catch(e=>status(e.message))};
 $('play').onclick=()=>audio.play().catch(e=>status('Audio indisponible : '+e.message));
