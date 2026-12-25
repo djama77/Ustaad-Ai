@@ -59,7 +59,7 @@ details>summary{cursor:pointer;font-weight:650;color:#174b39;padding:10px 0}
 <details><summary>Réglages et mémorisation</summary><div class="row" style="margin-top:10px"><label for="arabicSize">Taille du texte arabe</label><select id="arabicSize" style="width:auto"><option value="26">Petite</option><option value="32" selected>Normale</option><option value="40">Grande</option><option value="48">Très grande</option></select></div>
 <div class="row" style="margin-top:14px">
 <button id="prev">← Verset précédent</button><button id="next">Verset suivant →</button><button id="auto10" class="primary">▶ Lecture automatique (10 versets)</button>
-<button id="play" class="primary" aria-label="Écouter le verset sélectionné">▶ Écouter</button><button id="record" aria-label="Enregistrer ma récitation">🎙 Enregistrer</button><button id="stop" disabled>■ Arrêter</button><button id="checkRecitation" class="primary" aria-label="Vérifier ma récitation avec la reconnaissance vocale">🎤 Vérifier ma récitation</button><button id="save" disabled>⬇ Sauvegarder</button><button id="mark" aria-label="Marquer une répétition du verset">✓ Répétition effectuée</button>
+<button id="play" class="primary" aria-label="Écouter le verset sélectionné">▶ Écouter</button><button id="record" aria-label="Enregistrer ma récitation">🎙 Enregistrer</button><button id="stop" disabled>■ Arrêter</button><button id="checkRecitation" class="primary" aria-label="Corriger ma récitation (10 versets)">🎤 Corriger ma récitation (10 versets)</button><button id="save" disabled>⬇ Sauvegarder</button><button id="mark" aria-label="Marquer une répétition du verset">✓ Répétition effectuée</button>
 </div>
 <div class="row"><label>Début <input id="rangeStart" type="number" min="1" value="1"></label><label>Fin <input id="rangeEnd" type="number" min="1" value="5"></label><label>Répétitions <input id="rangeCount" type="number" min="1" max="20" value="3"></label><label>Pause (s) <input id="rangePause" type="number" min="0" max="30" value="5"></label><button id="rangePlay">▶ Répéter la plage</button></div>
 </details><div class="row"><button id="listenMain" class="primary">▶ Écouter les 10 versets</button><button id="reciteAI">🎙 Professeur de récitation</button></div><audio controls id="audio" preload="none"></audio><audio controls id="recorded" aria-label="Ma récitation" hidden></audio>
@@ -160,7 +160,7 @@ function compareRecitation(expectedText,spokenText){
   else if(dp[i-1][j]>=dp[i][j-1])i--;else j--;
  }
  return {expected,spoken,matched:matchedExpected.size,
-  missing:expected.filter((_,k)=>!matchedExpected.has(k)),
+  missing:expected.filter((_,k)=>!matchedExpected.has(k)),missingIndices:expected.map((_,k)=>k).filter(k=>!matchedExpected.has(k)),
   extra:spoken.filter((_,k)=>!matchedSpoken.has(k))};
 }
 function showVoiceFeedback(summary,heard='',missing=[],extra=''){
@@ -172,34 +172,46 @@ function showVoiceFeedback(summary,heard='',missing=[],extra=''){
 }
 $('checkRecitation').onclick=()=>{
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){showVoiceFeedback('Reconnaissance vocale non prise en charge par ce navigateur. Essayez un navigateur compatible, par exemple Chrome.');return}
- if(!verses.length||!verses[ayah-1]?.text){showVoiceFeedback('Le texte du verset n’est pas encore chargé.');return}
+ if(!SpeechRecognition){showVoiceFeedback('Reconnaissance vocale non prise en charge par ce navigateur. Essayez Chrome.');return}
+ const batch=verses.slice(batchStart-1,Math.min(batchStart+9,verses.length));
+ if(!batch.length||batch.some(v=>!v.text)){showVoiceFeedback('Les textes du groupe de versets ne sont pas encore chargés.');return}
  if(voiceBusy){quranRecognition?.stop();return}
  try{
   quranRecognition=new SpeechRecognition();quranRecognition.lang='ar-SA';
-  quranRecognition.continuous=false;quranRecognition.interimResults=false;quranRecognition.maxAlternatives=3;
-  voiceBusy=true;$('checkRecitation').textContent='■ Arrêter la vérification';
-  showVoiceFeedback('Écoute en cours… Récitez le verset '+surah+':'+ayah+' en arabe.');
+  quranRecognition.continuous=true;quranRecognition.interimResults=false;quranRecognition.maxAlternatives=1;
+  voiceBusy=true;$('checkRecitation').textContent='■ Terminer et corriger les 10 versets';
+  showVoiceFeedback('Écoute du groupe '+batchStart+'–'+(batchStart+batch.length-1)+'. Récitez les versets dans l’ordre, puis appuyez sur Terminer.');
+  let spokenParts=[];
   quranRecognition.onresult=event=>{
-   const alternatives=Array.from(event.results[0]||[]).map(x=>x.transcript||'');
-   const expected=verses[ayah-1].text;
-   const best=alternatives.map(t=>({text:t,comparison:compareRecitation(expected,t)}))
-    .sort((a,b)=>b.comparison.matched-a.comparison.matched)[0];
-   if(!best){showVoiceFeedback('Aucune parole reconnue. Réessayez dans un endroit calme.');return}
-   const c=best.comparison,percent=c.expected.length?Math.round(c.matched/c.expected.length*100):0;
-   showVoiceFeedback('Correspondance indicative : '+c.matched+'/'+c.expected.length+' mots ('+percent+' %). '+(percent===100?'Tous les mots attendus ont été reconnus.':'Réécoutez le verset et reprenez les mots signalés.'),
-    best.text,c.missing,c.extra);
+   for(let i=event.resultIndex;i<event.results.length;i++){
+    if(event.results[i].isFinal&&event.results[i][0]?.transcript)spokenParts.push(event.results[i][0].transcript);
+   }
+   $('voiceHeard').textContent='Paroles reconnues en direct : '+spokenParts.join(' ');
   };
   quranRecognition.onerror=event=>{
-   const messages={ 'not-allowed':'Autorisez l’accès au microphone dans les réglages du navigateur.',
-    'no-speech':'Aucune parole détectée. Parlez plus près du microphone et réessayez.',
-    'audio-capture':'Aucun microphone disponible.','network':'Le service de reconnaissance vocale nécessite une connexion Internet.',
-    'language-not-supported':'La reconnaissance de la langue arabe n’est pas disponible sur cet appareil.'};
+   const messages={'not-allowed':'Autorisez l’accès au microphone dans les réglages du navigateur.','no-speech':'Aucune parole détectée. Réessayez.','audio-capture':'Aucun microphone disponible.','network':'La reconnaissance vocale nécessite une connexion Internet.','language-not-supported':'La reconnaissance arabe n’est pas disponible sur cet appareil.'};
    showVoiceFeedback(messages[event.error]||('Erreur de reconnaissance : '+event.error));
   };
-  quranRecognition.onend=()=>{voiceBusy=false;$('checkRecitation').textContent='🎤 Vérifier ma récitation';quranRecognition=null};
+  quranRecognition.onend=()=>{
+   const transcript=spokenParts.join(' ').trim();
+   if(transcript){
+    const expectedByVerse=batch.map(v=>normalizeArabicWords(v.text));
+    const c=compareRecitation(batch.map(v=>v.text).join(' '),transcript);
+    const lines=[];let offset=0;
+    expectedByVerse.forEach((words,index)=>{
+     const missing=words.filter((word,j)=>c.missingIndices.includes(offset+j));
+     if(missing.length)lines.push('Verset '+(batchStart+index)+' : '+missing.join(' · '));
+     offset+=words.length;
+    });
+    const extraWords=c.extra;
+    const percent=c.expected.length?Math.round(c.matched/c.expected.length*100):0;
+    
+    showVoiceFeedback('Bilan du groupe '+batchStart+'–'+(batchStart+batch.length-1)+' : '+c.matched+'/'+c.expected.length+' mots reconnus ('+percent+' %). '+(percent===100?'Tous les mots ont été reconnus.':'Reprenez les mots signalés, puis recommencez le groupe.'),transcript,lines,extraWords);
+   }else showVoiceFeedback('Aucune récitation reconnue. Vérifiez le microphone et recommencez.');
+   voiceBusy=false;$('checkRecitation').textContent='🎤 Corriger ma récitation (10 versets)';quranRecognition=null;
+  };
   quranRecognition.start();
- }catch(error){voiceBusy=false;$('checkRecitation').textContent='🎤 Vérifier ma récitation';showVoiceFeedback('Impossible de démarrer le microphone : '+error.message)}
+ }catch(error){voiceBusy=false;$('checkRecitation').textContent='🎤 Corriger ma récitation (10 versets)';showVoiceFeedback('Impossible de démarrer le microphone : '+error.message)}
 };
 $('save').onclick=()=>{if(recordedUrl){const a=document.createElement('a');a.href=recordedUrl;const type=recorder?.mimeType||'';a.download='ustaad-'+surah+'-'+ayah+(type.includes('mp4')?'.m4a':type.includes('ogg')?'.ogg':'.webm');a.click()}};
 audio.onerror=()=>status('Fichier audio indisponible. Vérifiez la connexion et le récitateur.');
