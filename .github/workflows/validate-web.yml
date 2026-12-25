@@ -37,6 +37,10 @@ jobs:
           files = ('index.html', 'www/index.html')
           assert Path('sw.js').is_file() and Path('www/sw.js').is_file(), 'Offline service worker must exist for Web and Android'
           assert Path('sw.js').read_text(encoding='utf-8') == Path('www/sw.js').read_text(encoding='utf-8'), 'Web and Android service workers must match'
+          for name in ('recitation.html', 'recitation.js'):
+              assert Path(name).is_file() and Path('www/' + name).is_file(), f'Missing {name} in Web or Android'
+              assert Path(name).read_bytes() == Path('www/' + name).read_bytes(), f'Root and Android {name} must match'
+          assert Path('docs/RECITATION_AI.md').is_file(), 'Recitation integration documentation is required'
           contents = {name: Path(name).read_text(encoding='utf-8') for name in files if Path(name).is_file()}
           assert len(contents) == 2, 'Both Web interfaces must exist'
           assert contents['index.html'] == contents['www/index.html'], 'Root and Android Web interfaces must stay identical'
@@ -61,3 +65,5 @@ jobs:
           node --check /tmp/www_index.html.js
           node --check sw.js
           node --check www/sw.js
+          node --check recitation.js
+          node --check www/recitation.js
