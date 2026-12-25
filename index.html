@@ -160,7 +160,7 @@ function compareRecitation(expectedText,spokenText){
   else if(dp[i-1][j]>=dp[i][j-1])i--;else j--;
  }
  return {expected,spoken,matched:matchedExpected.size,
-  missing:expected.filter((_,k)=>!matchedExpected.has(k)),
+  missing:expected.filter((_,k)=>!matchedExpected.has(k)),missingIndices:expected.map((_,k)=>k).filter(k=>!matchedExpected.has(k)),
   extra:spoken.filter((_,k)=>!matchedSpoken.has(k))};
 }
 function showVoiceFeedback(summary,heard='',missing=[],extra=''){
@@ -196,22 +196,16 @@ $('checkRecitation').onclick=()=>{
    const transcript=spokenParts.join(' ').trim();
    if(transcript){
     const expectedByVerse=batch.map(v=>normalizeArabicWords(v.text));
-    const expected=expectedByVerse.flat(),c=compareRecitation(batch.map(v=>v.text).join(' '),transcript);
-    const missingPositions=new Set(),extraWords=c.extra;
-    let pos=0;
-    for(let k=0;k<expectedByVerse.length;k++){
-     const words=expectedByVerse[k],missing=[];
-     for(let j=0;j<words.length;j++){if(!c.expected.includes(words[j]))continue}
-     const groupStart=pos,groupEnd=pos+words.length;pos=groupEnd;
-     const absent=words.filter((word,j)=>{
-      let seen=0;for(let z=0;z<j;z++)if(words[z]===word)seen++;
-      let globalSeen=0;for(let z=0;z<groupStart+j;z++)if(c.expected[z]===word)globalSeen++;
-      return c.missing.includes(word)&&globalSeen>=0;
-     });
-     if(absent.length)missingPositions.add('Verset '+(batchStart+k)+' : '+absent.join(' · '));
-    }
+    const c=compareRecitation(batch.map(v=>v.text).join(' '),transcript);
+    const lines=[];let offset=0;
+    expectedByVerse.forEach((words,index)=>{
+     const missing=words.filter((word,j)=>c.missingIndices.includes(offset+j));
+     if(missing.length)lines.push('Verset '+(batchStart+index)+' : '+missing.join(' · '));
+     offset+=words.length;
+    });
+    const extraWords=c.extra;
     const percent=c.expected.length?Math.round(c.matched/c.expected.length*100):0;
-    const lines=Array.from(missingPositions);
+    
     showVoiceFeedback('Bilan du groupe '+batchStart+'–'+(batchStart+batch.length-1)+' : '+c.matched+'/'+c.expected.length+' mots reconnus ('+percent+' %). '+(percent===100?'Tous les mots ont été reconnus.':'Reprenez les mots signalés, puis recommencez le groupe.'),transcript,lines,extraWords);
    }else showVoiceFeedback('Aucune récitation reconnue. Vérifiez le microphone et recommencez.');
    voiceBusy=false;$('checkRecitation').textContent='🎤 Corriger ma récitation (10 versets)';quranRecognition=null;
